@@ -176,10 +176,12 @@ app.get('/api/reports/students', authenticate(jwtService), authorize('report:exp
 });
 
 const PORT = process.env.PORT || 4000;
-const server = app.listen(PORT, () => console.log(`Smart School Backend running on http://localhost:${PORT}`));
+const server = if (!process.env.VERCEL) app.listen(PORT, () => console.log(`Smart School Backend running on http://localhost:${PORT}`));
 
 process.on('SIGINT', async () => {
   await DatabaseConnection.dispose();
   server.close();
   process.exit(0);
 });
+
+export default app;
