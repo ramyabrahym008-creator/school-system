@@ -100,7 +100,7 @@ app.get('/api/attendance', authenticate(jwtService), authorize('attendance:read'
   catch (err: unknown) { res.status(500).json({ error: (err as Error).message }); }
 });
 
-app.post('/api/attendance', authenticate(jwtService), authorize('attendance:create'), async (req, res) => {
+app.post('/api/attendance', authenticate(jwtService), ((req: any, res: any, next: any) => ['SCHOOL_ADMIN','SUPER_ADMIN','TEACHER'].includes(req.user?.role) ? next() : res.status(403).json({ error: 'Forbidden' })), async (req, res) => {
   try {
     const { sectionId, date, items } = req.body;
     res.json(await academicService.recordAttendance(sectionId, date, items));
