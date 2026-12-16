@@ -83,7 +83,7 @@ app.post('/api/academic/subjects', authenticate, async (req: any, res: any) => {
     const { name } = req.body;
     if (!name?.trim()) return res.status(400).json({ error: 'Name required' });
     const code = 'SUB-' + Date.now().toString().slice(-5);
-    const sub = await prisma.subject.create({ data: { name: name.trim(), code } });
+    const sub = await prisma.subject.create({ data: { name: name.trim(), code, gradeLevel: 1 } });
     res.status(201).json(sub);
   } catch (err: unknown) { res.status(500).json({ error: (err as Error).message }); }
 });
@@ -204,7 +204,7 @@ const server = process.env.VERCEL ? null : app.listen(PORT, () => console.log(`S
 
 process.on('SIGINT', async () => {
   await DatabaseConnection.dispose();
-  server.close();
+  server?.close();
   process.exit(0);
 });
 
