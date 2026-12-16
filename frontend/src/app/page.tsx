@@ -24,6 +24,8 @@ export default function HomePage() {
   const fmtTime = (t: string) => { if (!t) return ''; const [hs, m] = t.split(':'); const h = parseInt(hs, 10); if (isNaN(h)) return t; const p = h >= 12 ? (lang === 'ar' ? 'م' : 'PM') : (lang === 'ar' ? 'ص' : 'AM'); const h12 = h % 12 === 0 ? 12 : h % 12; return `${String(h12).padStart(2, '0')}:${m} ${p}`; };
   const timeOpts = Array.from({ length: 45 }, (_, i) => { const tot = 7 * 60 + i * 15; const hh = String(Math.floor(tot / 60)).padStart(2, '0'); const mm = String(tot % 60).padStart(2, '0'); return `${hh}:${mm}`; });
   const handleAddSubject = async (e: React.FormEvent) => { e.preventDefault(); if (!newSubjectName.trim()) return; await apiFetch('/academic/subjects', { method: 'POST', body: JSON.stringify({ name: newSubjectName.trim() }) }); setNewSubjectName(''); loadInitialData(); };
+  const handleDeleteStudent = async (id: string) => { if (!confirm('هل أنت متأكد من حذف هذا الطالب؟')) return; await apiFetch(`/students/${id}`, { method: 'DELETE' }); loadInitialData(); };
+  const handleDeleteAnnouncement = async (id: string) => { await apiFetch(`/announcements/${id}`, { method: 'DELETE' }); loadInitialData(); };
 
   const [tab, setTab] = useState<Tab>('dashboard');
   const [stats, setStats] = useState<any>(null);
@@ -443,7 +445,7 @@ export default function HomePage() {
                           {(user.permissions.includes('*') || user.permissions.includes('student:archive')) && st.status === 'ACTIVE' && (
                             <button onClick={() => handleArchiveStudent(st.id)} className="text-amber-600 hover:underline flex items-center gap-1 text-xs"><Archive className="w-3.5 h-3.5" /> أرشفة</button>
                           )}
-                        </td>
+                        {['SCHOOL_ADMIN','SUPER_ADMIN'].includes(user.role) && <button onClick={() => handleDeleteStudent(st.id)} className="px-2.5 py-1 bg-red-100 text-red-700 rounded-lg text-xs font-bold hover:bg-red-200">حذف</button>}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -614,6 +616,7 @@ export default function HomePage() {
                     <h4 className="font-bold text-blue-900 dark:text-blue-300">{a.title}</h4>
                     <p className="text-sm mt-1">{a.content}</p>
                     <span className="text-xs text-slate-400 mt-2 block">{new Date(a.createdAt).toLocaleString('ar-IQ')}</span>
+                    {['SCHOOL_ADMIN','SUPER_ADMIN','TEACHER'].includes(user.role) && <button onClick={() => handleDeleteAnnouncement(a.id)} className="mt-2 px-2.5 py-1 bg-red-100 text-red-700 rounded-lg text-xs font-bold hover:bg-red-200">حذف</button>}
                   </div>
                 ))}
               </div>

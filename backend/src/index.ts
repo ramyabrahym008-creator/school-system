@@ -130,7 +130,31 @@ app.get('/api/notifications', authenticate(jwtService), async (req: Authenticate
 
 app.get('/api/announcements', authenticate(jwtService), async (_req, res) => {
   try { res.json(await prisma.announcement.findMany({ orderBy: { createdAt: 'desc' } })); }
-  catch (err: unknown) { res.status(500).json({ error: (err as Error).message }); }
+  catch (err: unknown) { res.status(500).json({ error: (err as Error).message });
+
+app.delete('/api/announcements/:id', authenticate, async (req: any, res: any) => {
+  try {
+    if (!['SCHOOL_ADMIN','SUPER_ADMIN','TEACHER'].includes(req.user?.role)) return res.status(403).json({ error: 'Forbidden' });
+    await (prisma as any).announcement.delete({ where: { id: req.params.id } });
+    res.json({ ok: true });
+  } catch (e: unknown) { res.status(500).json({ error: (e as Error).message }); }
+});
+app.delete('/api/students/:id', authenticate, async (req: any, res: any) => {
+  try {
+    if (!['SCHOOL_ADMIN','SUPER_ADMIN'].includes(req.user?.role)) return res.status(403).json({ error: 'Forbidden' });
+    const p = prisma as any;
+    const st = await p.student.findUnique({ where: { id: req.params.id } });
+    if (!st) return res.status(404).json({ error: 'Not found' });
+    await p.grade?.deleteMany({ where: { studentId: st.id } }).catch(() => {});
+    await p.attendanceRecord?.deleteMany({ where: { studentId: st.id } }).catch(() => {});
+    await p.payment?.deleteMany({ where: { invoice: { studentId: st.id } } }).catch(() => {});
+    await p.invoice?.deleteMany({ where: { studentId: st.id } }).catch(() => {});
+    await p.student.delete({ where: { id: st.id } });
+    if (st.userId) await p.user.delete({ where: { id: st.userId } }).catch(() => {});
+    res.json({ ok: true });
+  } catch (e: unknown) { res.status(500).json({ error: (e as Error).message }); }
+});
+ }
 });
 
 app.post('/api/announcements', authenticate(jwtService), authorize('notification:create'), async (req, res) => {
