@@ -24,8 +24,8 @@ export default function HomePage() {
   const fmtTime = (t: string) => { if (!t) return ''; const [hs, m] = t.split(':'); const h = parseInt(hs, 10); if (isNaN(h)) return t; const p = h >= 12 ? (lang === 'ar' ? 'م' : 'PM') : (lang === 'ar' ? 'ص' : 'AM'); const h12 = h % 12 === 0 ? 12 : h % 12; return `${String(h12).padStart(2, '0')}:${m} ${p}`; };
   const timeOpts = Array.from({ length: 45 }, (_, i) => { const tot = 7 * 60 + i * 15; const hh = String(Math.floor(tot / 60)).padStart(2, '0'); const mm = String(tot % 60).padStart(2, '0'); return `${hh}:${mm}`; });
   const handleAddSubject = async (e: React.FormEvent) => { e.preventDefault(); if (!newSubjectName.trim()) return; await apiFetch('/academic/subjects', { method: 'POST', body: JSON.stringify({ name: newSubjectName.trim() }) }); setNewSubjectName(''); loadInitialData(); };
-  const handleDeleteStudent = async (id: string) => { try { await apiFetch(`/students/${id}`, { method: 'DELETE' }); setStudents((prev: any[]) => prev.filter((x: any) => x.id !== id)); loadInitialData(); } catch (e: any) { alert(e.message || 'خطأ بالحذف'); } };
-  const handleDeleteAnnouncement = async (id: string) => { try { await apiFetch(`/announcements/${id}`, { method: 'DELETE' }); setAnnouncements((prev: any[]) => prev.filter((x: any) => x.id !== id)); loadInitialData(); } catch (e: any) { alert(e.message || 'خطأ بالحذف'); } };
+  const handleDeleteStudent = async (id: string) => { try { await apiFetch(`/students/${id}/delete`, { method: 'POST' }); setStudents((prev: any[]) => prev.filter((x: any) => x.id !== id)); loadInitialData(); } catch (e: any) { alert(e.message || 'خطأ بالحذف'); } };
+  const handleDeleteAnnouncement = async (id: string) => { try { await apiFetch(`/announcements/${id}/delete`, { method: 'POST' }); setAnnouncements((prev: any[]) => prev.filter((x: any) => x.id !== id)); loadInitialData(); } catch (e: any) { alert(e.message || 'خطأ بالحذف'); } };
 
   const [tab, setTab] = useState<Tab>('dashboard');
   const [stats, setStats] = useState<any>(null);

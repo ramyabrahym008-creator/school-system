@@ -132,14 +132,14 @@ app.get('/api/announcements', authenticate(jwtService), async (_req, res) => {
   try { res.json(await prisma.announcement.findMany({ orderBy: { createdAt: 'desc' } })); }
   catch (err: unknown) { res.status(500).json({ error: (err as Error).message });
 
-app.delete('/api/announcements/:id', authenticate, async (req: any, res: any) => {
+app.post('/api/announcements/:id/delete', authenticate, async (req: any, res: any) => {
   try {
     if (!['SCHOOL_ADMIN','SUPER_ADMIN','TEACHER'].includes(req.user?.role)) return res.status(403).json({ error: 'Forbidden' });
     await (prisma as any).announcement.delete({ where: { id: req.params.id } });
     res.json({ ok: true });
   } catch (e: unknown) { res.status(500).json({ error: (e as Error).message }); }
 });
-app.delete('/api/students/:id', authenticate, async (req: any, res: any) => {
+app.post('/api/students/:id/delete', authenticate, async (req: any, res: any) => {
   try {
     if (!['SCHOOL_ADMIN','SUPER_ADMIN'].includes(req.user?.role)) return res.status(403).json({ error: 'Forbidden' });
     const p = prisma as any;
